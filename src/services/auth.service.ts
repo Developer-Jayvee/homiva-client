@@ -1,5 +1,5 @@
 import { api, web } from "../lib/api/client";
-import { LoginFormData, OtpFormDAta, RegisterFormData } from "../types/auth/request.type";
+import { LoginFormData, OtpFormDAta, OtpResponseFormData, RegisterFormData } from "../types/auth/request.type";
 
 
 export const authService = {
@@ -35,7 +35,7 @@ export const authOtpService = {
         const response = await api.get('v1/auth/otp/eligibility');
         return response?.data
     },
-    send : async (data: OtpFormDAta): Promise<ResponseFormData> => {
+    send : async (data: OtpFormDAta): Promise<ResponseFormData<OtpResponseFormData>> => {
         const response = await api.post('v1/auth/otp/send',data);
         return response?.data;
     }

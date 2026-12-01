@@ -30,20 +30,20 @@ import {
   PopoverTrigger,
 } from "@/src/components/ui/popover";
 import { authService } from "@/src/services/auth.service";
-import VerifyUser from "./_components/verifiy-user";
+import VerifyUser from "../_components/verifiy-user";
 import { useLogoutMutation } from "@/src/hooks/mutations/use-auth.mutation";
 
 const navigation = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Properties", href: "/properties", icon: House, count: "8" },
-  { label: "Tenants", href: "/tenants", icon: Users },
-  {
-    label: "Applications",
-    href: "/applications",
-    icon: ClipboardList,
-    count: "3",
-  },
-  { label: "Messages", href: "/messages", icon: MessageSquare, count: "2" },
+//   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Properties", href: "/properties", icon: House, count: "" },
+//   { label: "Tenants", href: "/tenants", icon: Users },
+//   {
+//     label: "Applications",
+//     href: "/applications",
+//     icon: ClipboardList,
+//     count: "3",
+//   },
+//   { label: "Messages", href: "/messages", icon: MessageSquare, count: "2" },
 ];
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
