@@ -32,10 +32,11 @@ import {
 import { authService } from "@/src/services/auth.service";
 import VerifyUser from "../_components/verifiy-user";
 import { useLogoutMutation } from "@/src/hooks/mutations/use-auth.mutation";
+import { useAuthStore } from "@/src/stores/auth.store";
 
 const navigation = [
 //   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Properties", href: "/properties", icon: House, count: "" },
+  { label: "Properties", href: "properties", icon: House, count: "" },
 //   { label: "Tenants", href: "/tenants", icon: Users },
 //   {
 //     label: "Applications",
@@ -47,6 +48,7 @@ const navigation = [
 ];
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
+  const clearAuthStore = useAuthStore((state) => state.clearUser);
   const [collapsed, setCollapsed] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -61,6 +63,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
 
     try {
       await authService.logout();
+      clearAuthStore();
       queryClient.clear();
       router.replace("/login");
     } catch {

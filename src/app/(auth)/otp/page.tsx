@@ -12,6 +12,7 @@ import { useOtpSending } from "@/src/hooks/mutations/use-auth.mutation";
 import { getApiErrorMessage, getApiErrorStatusCode } from "@/src/lib/helpers/errors";
 import { useRouter } from "next/navigation";
 import { sl } from "zod/v4/locales/index.js";
+import { useAuthStore } from "@/src/stores/auth.store";
 
 export default function OtpPage() {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
@@ -21,6 +22,8 @@ export default function OtpPage() {
   const otpSendingMutation = useOtpSending(); 
   const { handleSubmit , formState: { errors }} = useForm<OtpFormDAta>({ resolver: zodResolver(otpSchema) });
   const router = useRouter();
+  const authStore = useAuthStore((state) => state.setUser);
+  
   useEffect(() => {
     inputRefs.current[0]?.focus();
   }, []);
@@ -103,6 +106,7 @@ export default function OtpPage() {
       const response = await otpSendingMutation.mutateAsync({ otp: digits.join("") });
       const slug = response.data.slug;
       if(response.status) {
+        authStore(response.data.user)
         router.replace(`${slug}/dashboard`);
       }
     } catch (error) {

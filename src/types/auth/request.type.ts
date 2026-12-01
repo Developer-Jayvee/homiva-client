@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { UserStoreData } from "../store/auth-store.type";
+import { UserModelData } from "../models/user-model.type";
 
 
 export const loginSchema = z.object({
@@ -31,7 +33,8 @@ export type RegisterFormData = z.infer<typeof registerSchema>;
 export type OtpFormDAta = z.infer<typeof otpSchema>;
 
 
-
+export type UserResponseFormData = UserModelData;
 export interface OtpResponseFormData {
     slug: string;
+    user: UserResponseFormData;
 }
