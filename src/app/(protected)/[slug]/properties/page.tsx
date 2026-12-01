@@ -1,6 +1,7 @@
 import { ArrowUpRight, Plus } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { PropertyCard } from "./_components/property-card";
+import CreatePropertyForm from "./_components/create-property-form";
 
 const properties = [
     {
@@ -47,18 +48,7 @@ export default function PropertiesPage() {
 
             <div className="grid gap-5">
                 <section aria-label="Create a property">
-                    <Button className="h-auto min-h-24 w-full justify-start gap-4 rounded-2xl border border-dashed border-[#cbd8c8] bg-[#f0f4ed] px-5 py-5 text-left text-[#315d43] shadow-none transition-colors hover:border-[#9eb49c] hover:bg-[#eaf0e7] sm:px-6">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#456b4c] shadow-sm">
-                            <Plus aria-hidden="true" className="size-5" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold">Add a property</span>
-                            <span className="mt-1 block text-xs font-normal text-[#7b887e]">
-                                Add a new place to your portfolio
-                            </span>
-                        </span>
-                        <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-[#78907a]" />
-                    </Button>
+                   <CreatePropertyForm/>
                 </section>
 
                 <section aria-label="Property details" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
