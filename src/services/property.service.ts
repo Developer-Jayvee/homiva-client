@@ -1,0 +1,33 @@
+import { api } from "../lib/api/client";
+import {
+  PropertiesFormData,
+  PropertiesFormData_Optional,
+} from "../types/properties/request.type";
+
+const PREFIX = "properties";
+export const PropertyService = {
+  index: async (): Promise<ResponseFormData> => {
+    const response = await api.get(PREFIX);
+    return response?.data;
+  },
+
+  store: async (data: PropertiesFormData): Promise<ResponseFormData> => {
+    const response = await api.post(PREFIX, data);
+    return response?.data;
+  },
+  show: async (id: string): Promise<ResponseFormData> => {
+    const response = await api.get(`${PREFIX}/${id}`);
+    return response?.data;
+  },
+  update: async (
+    data: PropertiesFormData_Optional,
+    id: string,
+  ): Promise<ResponseFormData> => {
+    const response = await api.patch(`${PREFIX}/${id}`, data);
+    return response?.data;
+  },
+  delete: async (id: string): Promise<ResponseFormData> => {
+    const response = await api.delete(`${PREFIX}/${id}`);
+    return response?.data;
+  },
+};
