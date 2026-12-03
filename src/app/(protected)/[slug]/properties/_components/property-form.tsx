@@ -5,48 +5,36 @@ import { ArrowRight, Hash, Phone } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { digitsOnly } from "@/src/lib/helpers/numeric-input";
 import type { PropertiesFormData } from "@/src/types/properties/request.type";
+import { UseFormHandleSubmit, UseFormRegister, UseFormReturn } from "react-hook-form";
 
 interface PropertyFormProps {
-	defaultValues?: Partial<PropertiesFormData>;
-	onSubmit?: (values: PropertiesFormData) => void;
+	formProps: UseFormReturn<PropertiesFormData>;
+	onSubmit: (data: PropertiesFormData) => void;
 	submitLabel?: string;
 }
 
 export default function PropertyForm({
-	defaultValues,
 	onSubmit,
+	formProps,
 	submitLabel = "Save property",
 }: PropertyFormProps) {
 	const formId = useId();
-
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		if (!onSubmit) return;
-
-		const formData = new FormData(event.currentTarget);
-		onSubmit({
-			name: String(formData.get("name") ?? "").trim(),
-			address: String(formData.get("address") ?? "").trim(),
-			contact_no: String(formData.get("contact_no") ?? ""),
-			slots: Number(formData.get("slots") ?? 0),
-		});
-	};
-
+	const { handleSubmit , register , getValues } = formProps;
+	const defaultValues = getValues()
 	return (
-		<form className="space-y-5" id="property-form" onSubmit={handleSubmit}>
+		<form className="space-y-5" id="property-form" onSubmit={handleSubmit(onSubmit)}>
 			<div className="grid gap-5 sm:grid-cols-2">
 				<div className="space-y-2 sm:col-span-2">
 					<label className="text-sm font-medium text-[#2c4439]" htmlFor={`${formId}-name`}>
-						Property name <span className="text-[#a4473d]">*</span>
+						Property name <span className="text-[#150d0c]">*</span>
 					</label>
 					<input
 						autoComplete="organization"
 						className="h-12 w-full rounded-xl border border-[#dfe5dc] bg-white px-4 text-sm text-[#18372e] outline-none transition placeholder:text-[#a7b0a8] hover:border-[#bdcdbd] focus:border-[#739477] focus:ring-4 focus:ring-[#739477]/15"
 						defaultValue={defaultValues?.name ?? ""}
 						id={`${formId}-name`}
-						name="name"
 						placeholder="e.g. Willow Creek Cottage"
-						required
+						{...register('name')}
 					/>
 				</div>
 
@@ -59,9 +47,8 @@ export default function PropertyForm({
 						className="min-h-28 w-full resize-y rounded-xl border border-[#dfe5dc] bg-white px-4 py-3 text-sm leading-6 text-[#18372e] outline-none transition placeholder:text-[#a7b0a8] hover:border-[#bdcdbd] focus:border-[#739477] focus:ring-4 focus:ring-[#739477]/15"
 						defaultValue={defaultValues?.address ?? ""}
 						id={`${formId}-address`}
-						name="address"
 						placeholder="Street, city, state, and postal code"
-						required
+						{...register('address')}
 						rows={3}
 					/>
 					<p className="text-xs leading-5 text-[#89948a]">
@@ -81,13 +68,9 @@ export default function PropertyForm({
 							defaultValue={defaultValues?.contact_no ?? ""}
 							id={`${formId}-contact`}
 							inputMode="numeric"
-							name="contact_no"
-							onChange={(event) => {
-								event.currentTarget.value = digitsOnly(event.currentTarget.value);
-							}}
 							placeholder="e.g. 5035550142"
-							required
 							type="tel"
+							{...register('contact_no')}
 						/>
 					</div>
 					<p className="text-xs text-[#89948a]">Digits only, including area or country code.</p>
@@ -103,14 +86,9 @@ export default function PropertyForm({
 							className="h-12 w-full rounded-xl border border-[#dfe5dc] bg-white pl-10 pr-4 text-sm text-[#18372e] outline-none transition placeholder:text-[#a7b0a8] hover:border-[#bdcdbd] focus:border-[#739477] focus:ring-4 focus:ring-[#739477]/15"
 							defaultValue={defaultValues?.slots ?? ""}
 							id={`${formId}-slots`}
-							inputMode="numeric"
-							name="slots"
-							onChange={(event) => {
-								event.currentTarget.value = digitsOnly(event.currentTarget.value);
-							}}
 							placeholder="e.g. 4"
-							required
 							type="text"
+							{...register('slots', { valueAsNumber: true })}
 						/>
 					</div>
 					<p className="text-xs text-[#89948a]">Enter the number of rentable units.</p>

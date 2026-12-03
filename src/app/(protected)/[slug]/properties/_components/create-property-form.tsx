@@ -4,9 +4,32 @@ import { Button } from "@/src/components/ui/button";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { ArrowUpRight, Plus } from "lucide-react";
 import PropertyForm from "./property-form";
+import { useForm } from "react-hook-form";
+import { PropertiesFormData, propertiesSchema } from "@/src/types/properties/request.type";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCreatePropertyMutation } from "@/src/hooks/mutations/use-property.mutation";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function CreatePropertyForm() {
+  const queryClient = useQueryClient()
   const { openDialog } = useGlobalDialog();
+  const createPropertyMutation = useCreatePropertyMutation()
+  const formHandler = useForm<PropertiesFormData>({ resolver: zodResolver(propertiesSchema) })
+  const onSubmit = async (data: PropertiesFormData) => {
+    try {
+      const response = await createPropertyMutation.mutateAsync(data);
+      if(response) {
+        queryClient.invalidateQueries({
+          queryKey: ['property-list']
+        })
+      }
+    } catch (error) {
+      
+    } finally {
+      formHandler.reset()
+    }
+    
+  }
   return (
     <Button
       onClick={() =>
@@ -20,7 +43,12 @@ export default function CreatePropertyForm() {
               </p>
             </div>
           ),
-          body: <PropertyForm />,
+          body: (
+            <PropertyForm
+            formProps={formHandler}
+            onSubmit={onSubmit}
+            />
+          ),
           footer: false
           
         })

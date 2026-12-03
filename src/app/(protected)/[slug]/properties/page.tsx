@@ -1,31 +1,30 @@
-import { ArrowUpRight, Plus } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
 import { PropertyCard } from "./_components/property-card";
 import CreatePropertyForm from "./_components/create-property-form";
+import PropertyList from "./_components/property-card-list";
 
-const properties = [
-    {
-        name: "Willow Creek Cottage",
-        address: "214 Willow Creek Ln, Portland, OR 97205",
-        contact: "+1 (503) 555-0142",
-        initials: "WC",
-        accent: "bg-[#e2ecdc] text-[#45634a]",
-    },
-    {
-        name: "The Juniper Apartment",
-        address: "8 Juniper St, Portland, OR 97209",
-        contact: "+1 (503) 555-0186",
-        initials: "JA",
-        accent: "bg-[#f0e9d8] text-[#8a7041]",
-    },
-    {
-        name: "Maple House",
-        address: "61 Maple Ave, Beaverton, OR 97005",
-        contact: "+1 (503) 555-0127",
-        initials: "MH",
-        accent: "bg-[#e5e9f1] text-[#59677f]",
-    },
-];
+// const properties = [
+//     {
+//         name: "Willow Creek Cottage",
+//         address: "214 Willow Creek Ln, Portland, OR 97205",
+//         contact: "+1 (503) 555-0142",
+//         initials: "WC",
+//         accent: "bg-[#e2ecdc] text-[#45634a]",
+//     },
+//     {
+//         name: "The Juniper Apartment",
+//         address: "8 Juniper St, Portland, OR 97209",
+//         contact: "+1 (503) 555-0186",
+//         initials: "JA",
+//         accent: "bg-[#f0e9d8] text-[#8a7041]",
+//     },
+//     {
+//         name: "Maple House",
+//         address: "61 Maple Ave, Beaverton, OR 97005",
+//         contact: "+1 (503) 555-0127",
+//         initials: "MH",
+//         accent: "bg-[#e5e9f1] text-[#59677f]",
+//     },
+// ];
 
 export default function PropertiesPage() {
     return (
@@ -41,7 +40,7 @@ export default function PropertiesPage() {
                     </p>
                 </div>
                 <p className="text-sm text-[#849087]">
-                    <span className="font-semibold text-[#34473a]">{properties.length}</span>{" "}
+                    {/* <span className="font-semibold text-[#34473a]">{properties.length}</span>{" "} */}
                     properties
                 </p>
             </header>
@@ -52,9 +51,10 @@ export default function PropertiesPage() {
                 </section>
 
                 <section aria-label="Property details" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                    {properties.map((property) => (
+                    <PropertyList/>
+                    {/* {properties.map((property) => (
                         <PropertyCard key={property.name} {...property} />
-                    ))}
+                    ))} */}
                 </section>
             </div>
         </main>

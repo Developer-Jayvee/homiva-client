@@ -1,26 +1,18 @@
 import { Building2, MapPin, Pencil, Phone } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
+import { PropertyModelData } from "@/src/types/models/property-model.type";
 
-interface PropertyCardProps {
-  name: string;
-  address: string;
-  contact: string;
-  initials: string;
-  accent: string;
-}
 
 export function PropertyCard({
-  name,
-  address,
-  contact,
-  initials,
-  accent,
-}: PropertyCardProps) {
+ name,
+ contact_no,
+ address
+}: PropertyModelData) {
   return (
     <article className="flex min-h-64 flex-col rounded-2xl border border-[#e9ece5] bg-white p-5 shadow-[0_2px_12px_rgb(30_57_38/3%)] transition-shadow hover:shadow-[0_8px_24px_rgb(30_57_38/8%)] sm:p-6">
       <div className="flex items-start gap-3">
-        <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${accent}`}>
-          {initials}
+        <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-semibold`}>
+          MC
         </span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h2 className="text-base font-semibold leading-6 text-[#263a2e]">{name}</h2>
@@ -45,7 +37,7 @@ export function PropertyCard({
             <dt className="text-[11px] font-medium uppercase tracking-wide text-[#9aa39a]">
               Contact
             </dt>
-            <dd className="mt-1 text-sm text-[#526055]">{contact}</dd>
+            <dd className="mt-1 text-sm text-[#526055]">{contact_no}</dd>
           </div>
         </div>
       </dl>

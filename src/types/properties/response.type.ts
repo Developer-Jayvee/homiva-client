@@ -1,5 +1,4 @@
+import { PropertyModelData } from "../models/property-model.type";
 
 
-export interface PropertiesResponseData {
-    
-}
+export type PropertiesResponseData = PropertyModelData;

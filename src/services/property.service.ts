@@ -3,10 +3,11 @@ import {
   PropertiesFormData,
   PropertiesFormData_Optional,
 } from "../types/properties/request.type";
+import { PropertiesResponseData } from "../types/properties/response.type";
 
-const PREFIX = "properties";
+const PREFIX = "v1/properties";
 export const PropertyService = {
-  index: async (): Promise<ResponseFormData> => {
+  index: async (): Promise<ResponseFormData<Array<PropertiesResponseData>>> => {
     const response = await api.get(PREFIX);
     return response?.data;
   },
