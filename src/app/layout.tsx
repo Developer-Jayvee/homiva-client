@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import QueryProvider from "../providers/query-provider";
 import { GlobalDialogProvider } from "../providers/global-dialog-provider";
+import { GlobalToastProvider } from "../providers/global-toast-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <QueryProvider>
-          <GlobalDialogProvider>{children}</GlobalDialogProvider>
+          <GlobalToastProvider>
+            <GlobalDialogProvider>{children}</GlobalDialogProvider>
+          </GlobalToastProvider>
         </QueryProvider>
       </body>
     </html>

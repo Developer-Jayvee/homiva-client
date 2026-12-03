@@ -5,31 +5,39 @@ import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { ArrowUpRight, Plus } from "lucide-react";
 import PropertyForm from "./property-form";
 import { useForm } from "react-hook-form";
-import { PropertiesFormData, propertiesSchema } from "@/src/types/properties/request.type";
+import {
+  PropertiesFormData,
+  propertiesSchema,
+} from "@/src/types/properties/request.type";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreatePropertyMutation } from "@/src/hooks/mutations/use-property.mutation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useGlobalToast } from "@/src/providers/global-toast-provider";
 
 export default function CreatePropertyForm() {
-  const queryClient = useQueryClient()
-  const { openDialog } = useGlobalDialog();
-  const createPropertyMutation = useCreatePropertyMutation()
-  const formHandler = useForm<PropertiesFormData>({ resolver: zodResolver(propertiesSchema) })
+  const queryClient = useQueryClient();
+  const { openDialog, closeDialog } = useGlobalDialog();
+  const { showSuccess, showError } = useGlobalToast();
+  const createPropertyMutation = useCreatePropertyMutation();
+  const formHandler = useForm<PropertiesFormData>({
+    resolver: zodResolver(propertiesSchema),
+    defaultValues: {
+      slots:0
+    }
+  });
   const onSubmit = async (data: PropertiesFormData) => {
     try {
-      const response = await createPropertyMutation.mutateAsync(data);
-      if(response) {
-        queryClient.invalidateQueries({
-          queryKey: ['property-list']
-        })
-      }
-    } catch (error) {
-      
-    } finally {
-      formHandler.reset()
+      await createPropertyMutation.mutateAsync(data);
+      void queryClient.invalidateQueries({
+        queryKey: ["property-list"],
+      });
+      formHandler.reset();
+      closeDialog();
+      showSuccess("Property saved successfully.");
+    } catch {
+      showError("Unable to save the property. Please try again.");
     }
-    
-  }
+  };
   return (
     <Button
       onClick={() =>
@@ -43,14 +51,8 @@ export default function CreatePropertyForm() {
               </p>
             </div>
           ),
-          body: (
-            <PropertyForm
-            formProps={formHandler}
-            onSubmit={onSubmit}
-            />
-          ),
-          footer: false
-          
+          body: <PropertyForm formProps={formHandler} onSubmit={onSubmit} />,
+          footer: false,
         })
       }
       className="h-auto min-h-24 w-full justify-start gap-4 rounded-2xl border border-dashed border-[#cbd8c8] bg-[#f0f4ed] px-5 py-5 text-left text-[#315d43] shadow-none transition-colors hover:border-[#9eb49c] hover:bg-[#eaf0e7] sm:px-6"
