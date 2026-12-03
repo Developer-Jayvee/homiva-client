@@ -11,23 +11,31 @@ import {
 	Trash2,
 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
-import { useDeletePropertyMutation } from "@/src/hooks/mutations/use-property.mutation";
+import { useDeletePropertyMutation, useUpdatePropertyMutation } from "@/src/hooks/mutations/use-property.mutation";
 import { useGlobalToast } from "@/src/providers/global-toast-provider";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { PropertyModelData } from "@/src/types/models/property-model.type";
+import PropertyForm from "./property-form";
+import { useForm } from "react-hook-form";
+import { PropertiesFormData, propertiesSchema } from "@/src/types/properties/request.type";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export function PropertyCard({
   id,
   name,
   contact_no,
   address,
+  slot
 }: PropertyModelData) {
   const queryClient = useQueryClient();
   const deletePropertyMutation = useDeletePropertyMutation();
+  const updatePropertyMutation = useUpdatePropertyMutation();
   const { showSuccess, showError, showInfo } = useGlobalToast();
-  const { openAlert } = useGlobalDialog();
-
+  const { openAlert, openDialog } = useGlobalDialog();
+  const formHandler = useForm<PropertiesFormData>({
+    resolver: zodResolver(propertiesSchema
+  )});
   const handleDelete = () => {
     openAlert({
       variant: "danger",
@@ -47,6 +55,40 @@ export function PropertyCard({
     });
   };
 
+  const onSubmitUpdate = (data: Partial<PropertiesFormData>) => {
+    openAlert({
+      variant: "warning",
+      title: "Update property?",
+      description: `Delete “${name}”? This action cannot be undone.`,
+      cancelLabel: "Cancel",
+      actionLabel: "Update",
+      onAction: async () => {
+        try {
+          await updatePropertyMutation.mutateAsync({data , id: String(id) });
+          await queryClient.invalidateQueries({ queryKey: ["property-list"] });
+          showSuccess("Property Updated successfully.");
+        } catch {
+          showError("Unable to update the property. Please try again.");
+        }
+      },
+    });
+  }
+  const handleUpdate = () => {
+    formHandler.setValues({ name, contact_no, address, slots: slot })
+    openDialog({
+          title: "Add Property",
+          header: (
+            <div>
+              <h2 className="text-lg font-semibold">Add a property</h2>
+              <p className="text-sm text-gray-500">
+                Enter the property details.
+              </p>
+            </div>
+          ),
+          body: <PropertyForm formProps={formHandler} onSubmit={onSubmitUpdate} submitLabel="Update property"/>,
+          footer: false,
+        })
+  }
   return (
     <article className="flex min-h-72 flex-col rounded-2xl border border-[#e9ece5] bg-white p-5 shadow-[0_2px_12px_rgb(30_57_38/3%)] transition-shadow hover:shadow-[0_8px_24px_rgb(30_57_38/8%)] sm:p-6">
       <div className="flex items-start justify-between gap-4">
@@ -72,7 +114,7 @@ export function PropertyCard({
               <Menu.Popup className="z-50 min-w-40 rounded-xl border border-[#e5e9e2] bg-white p-1.5 text-[#34473a] shadow-[0_12px_36px_rgb(30_57_38/14%)] outline-none">
                 <Menu.Item
                   className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-highlighted:bg-[#f3f6f1]"
-                  onClick={() => showInfo("Property editing is not available yet.")}
+                  onClick={() => handleUpdate()}
                 >
                   <Pencil aria-hidden="true" className="size-4" />
                   Edit property
