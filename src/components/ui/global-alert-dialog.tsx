@@ -11,6 +11,8 @@ export interface GlobalAlertOptions {
   title: string;
   description: ReactNode;
   actionLabel?: string;
+  cancelLabel?: string;
+  onAction?: () => void;
 }
 
 interface GlobalAlertDialogProps {
@@ -63,8 +65,16 @@ export function GlobalAlertDialog({
           <AlertDialogPrimitive.Description className="mt-2 text-sm leading-6 text-[#7c887e]">
             {options.description}
           </AlertDialogPrimitive.Description>
-          <div className="mt-6 flex justify-center">
-            <AlertDialogPrimitive.Close className="inline-flex h-10 min-w-28 items-center justify-center rounded-xl bg-[#315d43] px-5 text-sm font-medium text-white transition-colors hover:bg-[#244a38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#739477]">
+          <div className="mt-6 flex justify-center gap-3">
+            {options.cancelLabel && (
+              <AlertDialogPrimitive.Close className="inline-flex h-10 min-w-28 items-center justify-center rounded-xl border border-[#dfe5dc] bg-white px-5 text-sm font-medium text-[#526055] transition-colors hover:bg-[#f5f7f3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#739477]">
+                {options.cancelLabel}
+              </AlertDialogPrimitive.Close>
+            )}
+            <AlertDialogPrimitive.Close
+              onClick={options.onAction}
+              className={`inline-flex h-10 min-w-28 items-center justify-center rounded-xl px-5 text-sm font-medium text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#739477] ${options.variant === "danger" ? "bg-[#a4473d] hover:bg-[#8d3a32]" : "bg-[#315d43] hover:bg-[#244a38]"}`}
+            >
               {options.actionLabel ?? "Got it"}
             </AlertDialogPrimitive.Close>
           </div>

@@ -11,7 +11,7 @@ export default function PropertyList() {
   return (
     <>
       {typeof properties == 'object' &&properties.map((property) => (
-        <PropertyCard key={property.name} {...property} />
+        <PropertyCard key={property.id} {...property} />
       ))}
     </>
   );
