@@ -20,6 +20,7 @@ import PropertyForm from "./property-form";
 import { useForm } from "react-hook-form";
 import { PropertiesFormData, propertiesSchema } from "@/src/types/properties/request.type";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 
 export function PropertyCard({
   id,
@@ -28,6 +29,7 @@ export function PropertyCard({
   address,
   slot
 }: PropertyModelData) {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const deletePropertyMutation = useDeletePropertyMutation();
   const updatePropertyMutation = useUpdatePropertyMutation();
@@ -159,7 +161,7 @@ export function PropertyCard({
           className="h-9 gap-2 px-1 text-[#41684b] hover:bg-transparent hover:text-[#244a38]"
           variant="ghost"
           type="button"
-          onClick={() => showInfo("Property details are not available yet.")}
+          onClick={() => router.push(`properties/${id}`)}
         >
           View
           <ArrowRight aria-hidden="true" className="size-4" />
