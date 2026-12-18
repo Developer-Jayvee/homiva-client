@@ -8,21 +8,25 @@ import {
   Phone,
 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
-import type { PropertyDetailsData } from "../_data/property-details.mock";
-import { useShowPropertyQuery } from "@/src/hooks/queries/use-property.query";
+import { usePropertyStore } from "@/src/stores/property.store";
 
 type PropertyInformationSectionProps = {
-  property: PropertyDetailsData;
   propertyId: string;
 };
 
 export function PropertyInformationSection({
-  property,
   propertyId,
 }: PropertyInformationSectionProps) {
+  const property = usePropertyStore((state) => state.propertyDetails);
+  const createdAt = property?.created_at ? new Date(property.created_at) : null;
+  const addedOn = createdAt && !Number.isNaN(createdAt.getTime())
+    ? new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeZone: "UTC",
+      }).format(createdAt)
+    : "Not available";
 
-  const propertyDetails = useShowPropertyQuery(propertyId);
-  const details = propertyDetails.data?.data;
+  if (!property) return null;
   return (
     <section
       aria-labelledby="property-information-heading"
@@ -68,21 +72,21 @@ export function PropertyInformationSection({
           <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#829181]" />
           <div>
             <dt className="text-[11px] font-medium uppercase tracking-wide text-[#9aa39a]">Contact number</dt>
-            <dd className="mt-1 text-sm text-[#526055]">{property.contact}</dd>
+            <dd className="mt-1 text-sm text-[#526055]">{property.contact_no}</dd>
           </div>
         </div>
         <div className="flex items-start gap-3">
           <House aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#829181]" />
           <div>
-            <dt className="text-[11px] font-medium uppercase tracking-wide text-[#9aa39a]">Property type</dt>
-            <dd className="mt-1 text-sm text-[#526055]">{property.type}</dd>
+            <dt className="text-[11px] font-medium uppercase tracking-wide text-[#9aa39a]">Unit capacity</dt>
+            <dd className="mt-1 text-sm text-[#526055]">{property.slot}</dd>
           </div>
         </div>
         <div className="flex items-start gap-3">
           <CalendarDays aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#829181]" />
           <div>
             <dt className="text-[11px] font-medium uppercase tracking-wide text-[#9aa39a]">Added on</dt>
-            <dd className="mt-1 text-sm text-[#526055]">{property.added}</dd>
+            <dd className="mt-1 text-sm text-[#526055]">{addedOn}</dd>
           </div>
         </div>
       </dl>

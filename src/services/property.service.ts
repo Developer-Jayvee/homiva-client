@@ -4,6 +4,7 @@ import {
   PropertiesFormData_Optional,
 } from "../types/properties/request.type";
 import { PropertiesResponseData } from "../types/properties/response.type";
+import { PropertyModelData } from "../types/models/property-model.type";
 
 const PREFIX = "v1/properties";
 export const PropertyService = {
@@ -16,7 +17,7 @@ export const PropertyService = {
     const response = await api.post(PREFIX, data);
     return response?.data;
   },
-  show: async (id: string): Promise<ResponseFormData> => {
+  show: async (id: string): Promise<ResponseFormData<PropertyModelData>> => {
     const response = await api.get(`${PREFIX}/${id}/details`);
     return response?.data;
   },
