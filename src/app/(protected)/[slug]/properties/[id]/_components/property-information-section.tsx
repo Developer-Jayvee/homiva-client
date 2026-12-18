@@ -1,3 +1,4 @@
+"use client"
 import {
   Building2,
   CalendarDays,
@@ -8,6 +9,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import type { PropertyDetailsData } from "../_data/property-details.mock";
+import { useShowPropertyQuery } from "@/src/hooks/queries/use-property.query";
 
 type PropertyInformationSectionProps = {
   property: PropertyDetailsData;
@@ -18,6 +20,9 @@ export function PropertyInformationSection({
   property,
   propertyId,
 }: PropertyInformationSectionProps) {
+
+  const propertyDetails = useShowPropertyQuery(propertyId);
+  const details = propertyDetails.data?.data;
   return (
     <section
       aria-labelledby="property-information-heading"

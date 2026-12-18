@@ -7,7 +7,7 @@ import { PropertiesResponseData } from "../types/properties/response.type";
 
 const PREFIX = "v1/properties";
 export const PropertyService = {
-  index: async (): Promise<ResponseFormData<Array<PropertiesResponseData>>> => {
+  index: async (): Promise<ResponseFormData<PropertiesResponseData>> => {
     const response = await api.get(PREFIX);
     return response?.data;
   },
@@ -17,7 +17,7 @@ export const PropertyService = {
     return response?.data;
   },
   show: async (id: string): Promise<ResponseFormData> => {
-    const response = await api.get(`${PREFIX}/${id}`);
+    const response = await api.get(`${PREFIX}/${id}/details`);
     return response?.data;
   },
   update: async (

@@ -2,15 +2,22 @@
 
 import { usePropertyListQuery } from "@/src/hooks/queries/use-property.query";
 import { PropertyCard } from "./property-card";
-import { PropertyModelData } from "@/src/types/models/property-model.type";
+import { usePropertyStore } from "@/src/stores/property.store";
 
 export default function PropertyList() {
   const propertyListQuery = usePropertyListQuery();
-  const properties = propertyListQuery.data?.data as Array<PropertyModelData>;
+  const properties = propertyListQuery.data?.data;
+  const setStoreList = usePropertyStore((state) => state.setPropertyList)
+  const propertyList = usePropertyStore((state) => state.propertyList)
+  
+  if(propertyListQuery.isSuccess) {
+    setStoreList(properties ?? [])
+  }
+  if(propertyList.length === 0) return null;
 
   return (
     <>
-      {typeof properties == 'object' &&properties.map((property) => (
+      { propertyList.map((property) => (
         <PropertyCard key={property.id} {...property} />
       ))}
     </>

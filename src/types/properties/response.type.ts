@@ -1,4 +1,4 @@
 import { PropertyModelData } from "../models/property-model.type";
 
 
-export type PropertiesResponseData = PropertyModelData;
+export type PropertiesResponseData = Array<PropertyModelData>;
