@@ -75,10 +75,10 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
 
   return (
     <VerifyUser>
-      <div className="min-h-screen bg-[#f7f8f4] text-[#24352b]">
-        <div className="flex min-h-screen">
+      <div className="h-dvh overflow-hidden bg-[#f7f8f4] text-[#24352b]">
+        <div className="flex h-full">
           <aside
-            className={`flex shrink-0 flex-col border-r border-[#e8ebe3] bg-white transition-[width] duration-200 ${collapsed ? "w-19" : "w-64"}`}
+            className={`flex h-full shrink-0 flex-col border-r border-[#e8ebe3] bg-white transition-[width] duration-200 ${collapsed ? "w-19" : "w-64"}`}
           >
             <div
               className={`flex h-19 items-center border-b border-[#eef0ea] ${collapsed ? "justify-center px-3" : "justify-between px-5"}`}
@@ -242,8 +242,8 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
             </div>
           </aside>
 
-          <div className="min-w-0 flex-1">
-            <header className="flex h-19 items-center justify-between border-b border-[#e8ebe3] bg-white/80 px-5 sm:px-8">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <header className="flex h-19 shrink-0 items-center justify-between border-b border-[#e8ebe3] bg-white/80 px-5 sm:px-8">
               <div className="flex items-center gap-3">
                 <Button
                   aria-label={
@@ -291,7 +291,9 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
                 </Button>
               </div>
             </header>
-            <main className="min-w-0">{children}</main>
+            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+              {children}
+            </main>
           </div>
         </div>
       </div>
