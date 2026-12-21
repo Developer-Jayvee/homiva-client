@@ -1,8 +1,13 @@
+"use client";
+
 import { Plus, UserRoundPlus, UsersRound } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
+import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
+import { useGlobalToast } from "@/src/providers/global-toast-provider";
 import type { PropertyUnit } from "../_data/property-details.mock";
 import { usePropertyStore } from "@/src/stores/property.store";
 import { UnitsTable } from "./units-table";
+import { UnitForm, type UnitFormValues } from "./unit-form";
 
 type PropertyUnitsSectionProps = {
   units: PropertyUnit[];
@@ -10,8 +15,14 @@ type PropertyUnitsSectionProps = {
 
 export function PropertyUnitsSection({ units }: PropertyUnitsSectionProps) {
   const property = usePropertyStore((state) => state.propertyDetails);
+  const { closeDialog, openDialog } = useGlobalDialog();
+  const { showInfo } = useGlobalToast();
 
   if (!property) return null;
+
+  const handleCreateUnit = (values: UnitFormValues) => {
+    showInfo(`“${values.name}” has not been saved; unit management is UI-only right now.`);
+  };
 
   return (
     <section
@@ -45,6 +56,27 @@ export function PropertyUnitsSection({ units }: PropertyUnitsSectionProps) {
           <Button
             className="h-9 gap-2 bg-[#315d43] px-3 text-white hover:bg-[#244a38]"
             type="button"
+            onClick={() =>
+              openDialog({
+                title: "Create unit",
+                header: (
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#234535]">Create a unit</h2>
+                    <p className="mt-1 text-sm text-[#7c887e]">
+                      Enter the details for a unit in {property.name}.
+                    </p>
+                  </div>
+                ),
+                body: (
+                  <UnitForm
+                    mode="create"
+                    onCancel={closeDialog}
+                    onSubmit={handleCreateUnit}
+                  />
+                ),
+                size: "md",
+              })
+            }
           >
             <Plus aria-hidden="true" className="size-4" />
             Create unit
