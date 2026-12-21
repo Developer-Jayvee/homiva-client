@@ -7,7 +7,6 @@ import { usePropertyStore } from "@/src/stores/property.store";
 import { PropertyInformationSection } from "./property-information-section";
 import { PropertyUnitsSection } from "./property-units-section";
 import { PropertyDetailsTitle } from "./property-details-title";
-import { propertyUnitsMock } from "../_data/property-details.mock";
 
 type PropertyDetailsContentProps = {
   slug: string;
@@ -47,7 +46,7 @@ export function PropertyDetailsContent({ slug, propertyId }: PropertyDetailsCont
     <>
       <PropertyDetailsTitle />
       <PropertyInformationSection propertyId={propertyId} />
-      <PropertyUnitsSection units={propertyUnitsMock} />
+      <PropertyUnitsSection />
     </>
   );
 }

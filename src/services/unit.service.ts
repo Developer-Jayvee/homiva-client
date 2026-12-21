@@ -1,5 +1,4 @@
 import { api } from "../lib/api/client";
-import { UnitModelData } from "../types/models/unit-model.type";
 import { UnitFormData, UnitFormData_Optional } from "../types/units/request.type";
 import { UnitCollectionResponseData, UnitResponseData } from "../types/units/response.type";
 

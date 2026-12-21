@@ -5,6 +5,7 @@ export const useUnitListQuery = (propertyId: string) => {
 	return useQuery({
 		queryKey: ["unit-list", propertyId],
 		queryFn: () => UnitService({ propertyId }).index(),
+		enabled: Boolean(propertyId),
 	});
 };
 

@@ -1,24 +1,24 @@
 "use client";
 
-import { Plus, UserRoundPlus, UsersRound } from "lucide-react";
+import { AlertCircle, LoaderCircle, Plus, UserRoundPlus, UsersRound } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
+import { useUnitListQuery } from "@/src/hooks/queries/use-unit.query";
+import { getApiErrorMessage } from "@/src/lib/helpers/errors";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { useGlobalToast } from "@/src/providers/global-toast-provider";
-import type { PropertyUnit } from "../_data/property-details.mock";
 import { usePropertyStore } from "@/src/stores/property.store";
 import { UnitsTable } from "./units-table";
 import { UnitForm, type UnitFormValues } from "./unit-form";
 
-type PropertyUnitsSectionProps = {
-  units: PropertyUnit[];
-};
-
-export function PropertyUnitsSection({ units }: PropertyUnitsSectionProps) {
+export function PropertyUnitsSection() {
   const property = usePropertyStore((state) => state.propertyDetails);
   const { closeDialog, openDialog } = useGlobalDialog();
   const { showInfo } = useGlobalToast();
+  const unitsQuery = useUnitListQuery(property ? String(property.id) : "");
 
   if (!property) return null;
+
+  const units = unitsQuery.data?.data ?? [];
 
   const handleCreateUnit = (values: UnitFormValues) => {
     showInfo(`“${values.name}” has not been saved; unit management is UI-only right now.`);
@@ -84,10 +84,44 @@ export function PropertyUnitsSection({ units }: PropertyUnitsSectionProps) {
         </div>
       </div>
 
-      <UnitsTable units={units} />
+      {unitsQuery.isPending ? (
+        <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[#68766b]" role="status">
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+          Loading units…
+        </div>
+      ) : unitsQuery.isError ? (
+        <div className="flex min-h-40 flex-col items-center justify-center gap-3 px-5 text-center" role="alert">
+          <AlertCircle aria-hidden="true" className="size-5 text-[#a4473d]" />
+          <p className="max-w-lg text-sm text-[#8b463e]">
+            {getApiErrorMessage(unitsQuery.error, "Unable to load this property’s units. Please try again.")}
+          </p>
+          <Button
+            className="h-9 border-[#e5e9e2] px-3 text-[#45634a]"
+            disabled={unitsQuery.isFetching}
+            onClick={() => void unitsQuery.refetch()}
+            type="button"
+            variant="outline"
+          >
+            {unitsQuery.isFetching && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+            {unitsQuery.isFetching ? "Retrying…" : "Try again"}
+          </Button>
+        </div>
+      ) : units.length === 0 ? (
+        <div className="flex min-h-40 items-center justify-center px-5 text-center text-sm text-[#89948a]">
+          No units have been added to this property yet.
+        </div>
+      ) : (
+        <UnitsTable units={units} />
+      )}
 
       <div className="flex flex-col gap-2 border-t border-[#eef0ea] px-5 py-3.5 text-xs text-[#89948a] sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <span>Showing {units.length} of {property.slot} units</span>
+        {unitsQuery.isFetching && !unitsQuery.isPending && (
+          <span className="inline-flex items-center gap-1.5" role="status">
+            <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
+            Refreshing units…
+          </span>
+        )}
       </div>
     </section>
   );
