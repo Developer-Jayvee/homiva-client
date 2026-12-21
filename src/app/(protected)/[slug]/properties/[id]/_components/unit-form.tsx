@@ -6,22 +6,13 @@ import { useId } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/src/components/ui/button";
+import { UnitFormData, unitSchema } from "@/src/types/units/request.type";
 
-const unitFormSchema = z.object({
-  name: z.string().trim().min(1, "Enter a unit name."),
-  width: z.number({ error: "Enter a valid width." }).positive("Width must be greater than zero."),
-  height: z.number({ error: "Enter a valid height." }).positive("Height must be greater than zero."),
-  rooms: z.number({ error: "Enter a valid room count." }).int("Rooms must be a whole number.").min(0, "Rooms cannot be negative."),
-  price: z.number({ error: "Enter a valid price." }).min(0, "Price cannot be negative."),
-  isListed: z.boolean(),
-});
-
-export type UnitFormValues = z.infer<typeof unitFormSchema>;
 
 type UnitFormProps = {
   mode: "create" | "update";
-  initialValues?: Partial<UnitFormValues>;
-  onSubmit: (values: UnitFormValues) => void | Promise<void>;
+  initialValues?: Partial<UnitFormData>;
+  onSubmit: (values: UnitFormData) => void | Promise<void>;
   onCancel?: () => void;
   isSubmitting?: boolean;
 };
@@ -41,15 +32,15 @@ export function UnitForm({
     formState: { errors },
     handleSubmit,
     register,
-  } = useForm<UnitFormValues>({
-    resolver: zodResolver(unitFormSchema),
+  } = useForm<UnitFormData>({
+    resolver: zodResolver(unitSchema),
     defaultValues: {
       name: initialValues?.name ?? "",
       width: initialValues?.width,
       height: initialValues?.height,
       rooms: initialValues?.rooms,
       price: initialValues?.price,
-      isListed: initialValues?.isListed ?? false,
+      is_listed: initialValues?.is_listed ?? false,
     },
   });
   const submitLabel = mode === "create" ? "Create unit" : "Save changes";
@@ -121,7 +112,7 @@ export function UnitForm({
             className="size-5 shrink-0 accent-[#315d43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#739477]"
             id={`${formId}-is-listed`}
             type="checkbox"
-            {...register("isListed")}
+            {...register("is_listed")}
           />
         </label>
       </div>

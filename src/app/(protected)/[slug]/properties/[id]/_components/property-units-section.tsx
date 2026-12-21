@@ -7,21 +7,35 @@ import { getApiErrorMessage } from "@/src/lib/helpers/errors";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { useGlobalToast } from "@/src/providers/global-toast-provider";
 import { usePropertyStore } from "@/src/stores/property.store";
+import { useCreateUnitMutation } from "@/src/hooks/mutations/use-unit.mutation";
+import type { UnitFormData } from "@/src/types/units/request.type";
 import { UnitsTable } from "./units-table";
-import { UnitForm, type UnitFormValues } from "./unit-form";
+import { UnitForm } from "./unit-form";
 
 export function PropertyUnitsSection() {
   const property = usePropertyStore((state) => state.propertyDetails);
   const { closeDialog, openDialog } = useGlobalDialog();
-  const { showInfo } = useGlobalToast();
+  const { showError, showSuccess } = useGlobalToast();
   const unitsQuery = useUnitListQuery(property ? String(property.id) : "");
-
+  const createUnitMutation = useCreateUnitMutation();
   if (!property) return null;
 
   const units = unitsQuery.data?.data ?? [];
 
-  const handleCreateUnit = (values: UnitFormValues) => {
-    showInfo(`“${values.name}” has not been saved; unit management is UI-only right now.`);
+  const handleCreateUnit = async (values: UnitFormData) => {
+    try {
+      await createUnitMutation.mutateAsync({
+        propertyId: String(property.id),
+        data: values,
+      });
+    } catch (error) {
+      showError(getApiErrorMessage(error, "Unable to create this unit. Please try again."));
+      return;
+    }
+
+    showSuccess(`“${values.name}” was created successfully.`);
+    closeDialog();
+    void unitsQuery.refetch();
   };
 
   return (
@@ -72,6 +86,7 @@ export function PropertyUnitsSection() {
                     mode="create"
                     onCancel={closeDialog}
                     onSubmit={handleCreateUnit}
+                    isSubmitting={createUnitMutation.isPending}
                   />
                 ),
                 size: "md",
