@@ -18,14 +18,14 @@ export const PropertyService = {
     return response?.data;
   },
   show: async (id: string): Promise<ResponseFormData<PropertyModelData>> => {
-    const response = await api.get(`${PREFIX}/${id}/details`);
+    const response = await api.get(`${PREFIX}/${id}/property-details`);
     return response?.data;
   },
   update: async (
     data: PropertiesFormData_Optional,
     id: string,
   ): Promise<ResponseFormData> => {
-    const response = await api.patch(`${PREFIX}/${id}`, data);
+    const response = await api.patch(`${PREFIX}/${id}/property-update`, data);
     return response?.data;
   },
   delete: async (id: string): Promise<ResponseFormData> => {

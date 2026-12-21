@@ -5,7 +5,7 @@ export const propertiesSchema = z.object({
     name : z.string(),
     address: z.string(),
     contact_no: z.string(),
-    slots: z.number()
+    slot: z.number()
 })
 
 export type PropertiesFormData = z.infer<typeof propertiesSchema>;

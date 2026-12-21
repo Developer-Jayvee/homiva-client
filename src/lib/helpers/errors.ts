@@ -50,7 +50,7 @@ export function getApiErrorMessage(
 
 	if (axios.isAxiosError<ApiErrorPayload>(error)) {
 		const response = error.response;
-		
+
 		if (!response) {
 			return error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
 				? "The request timed out. Please try again."
@@ -60,16 +60,20 @@ export function getApiErrorMessage(
 		// Avoid exposing internal server messages or details to the client.
 		if (response.status >= 500) return fallbackMessage;
 		payload = response.data;
-
-		
-		
-	} else if (isRecord(error)) {
-		payload = error as ApiErrorPayload;
+	} else if (isRecord(error) && isRecord(error.response)) {
+		const response = error.response;
+		if (typeof response.status === "number" && response.status >= 500) {
+			return fallbackMessage;
+		}
+		if (isRecord(response.data)) {
+			payload = response.data as ApiErrorPayload;
+		}
 	} else {
 		return fallbackMessage;
 	}
-	
-	return payload?.message as unknown as string;
+
+	if (!payload) return fallbackMessage;
+
 	const validationMessages = getValidationMessages(payload.errors);
 	if (validationMessages.length > 0) return validationMessages.join(" ");
 

@@ -23,26 +23,32 @@ interface GlobalDialogContextValue {
   closeDialog: () => void;
 }
 
-type ActiveOverlay =
-  | { kind: "dialog"; options: GlobalDialogOptions }
-  | { kind: "alert"; options: GlobalAlertOptions }
-  | null;
-
 const GlobalDialogContext = createContext<GlobalDialogContextValue | null>(null);
 
 export function GlobalDialogProvider({ children }: { children: ReactNode }) {
-  const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>(null);
+  const [dialogOptions, setDialogOptions] = useState<GlobalDialogOptions | null>(
+    null,
+  );
+  const [alertOptions, setAlertOptions] = useState<GlobalAlertOptions | null>(
+    null,
+  );
 
   const openDialog = useCallback((options: GlobalDialogOptions) => {
-    setActiveOverlay({ kind: "dialog", options });
+    setAlertOptions(null);
+    setDialogOptions(options);
   }, []);
 
   const openAlert = useCallback((options: GlobalAlertOptions) => {
-    setActiveOverlay({ kind: "alert", options });
+    setAlertOptions(options);
   }, []);
 
   const closeDialog = useCallback(() => {
-    setActiveOverlay(null);
+    setDialogOptions(null);
+    setAlertOptions(null);
+  }, []);
+
+  const closeAlert = useCallback(() => {
+    setAlertOptions(null);
   }, []);
 
   const contextValue = useMemo(
@@ -54,17 +60,17 @@ export function GlobalDialogProvider({ children }: { children: ReactNode }) {
     <GlobalDialogContext.Provider value={contextValue}>
       {children}
       <GlobalDialog
-        open={activeOverlay?.kind === "dialog"}
-        options={activeOverlay?.kind === "dialog" ? activeOverlay.options : null}
+        open={dialogOptions !== null}
+        options={dialogOptions}
         onOpenChange={(open) => {
-          if (!open && activeOverlay?.kind === "dialog") closeDialog();
+          if (!open) closeDialog();
         }}
       />
       <GlobalAlertDialog
-        open={activeOverlay?.kind === "alert"}
-        options={activeOverlay?.kind === "alert" ? activeOverlay.options : null}
+        open={alertOptions !== null}
+        options={alertOptions}
         onOpenChange={(open) => {
-          if (!open && activeOverlay?.kind === "alert") closeDialog();
+          if (!open) closeAlert();
         }}
       />
     </GlobalDialogContext.Provider>

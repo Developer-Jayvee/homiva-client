@@ -12,7 +12,7 @@ export const useCreatePropertyMutation = () => {
 
 export const useUpdatePropertyMutation = () => {
     return useMutation({
-        mutationKey:['update-mutation'],
+        mutationKey:['update-property'],
         mutationFn: ({ data , id} : { data: PropertiesFormData_Optional; id : string; }) => PropertyService.update(data,id)
     })
 }

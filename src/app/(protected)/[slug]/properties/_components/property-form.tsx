@@ -1,26 +1,27 @@
 "use client";
 
-import { useId, type FormEvent } from "react";
+import { useId } from "react";
 import { ArrowRight, Hash, Phone } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
-import { digitsOnly } from "@/src/lib/helpers/numeric-input";
 import type { PropertiesFormData } from "@/src/types/properties/request.type";
-import { UseFormHandleSubmit, UseFormRegister, UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 
 interface PropertyFormProps {
 	formProps: UseFormReturn<PropertiesFormData>;
 	onSubmit: (data: PropertiesFormData) => void;
 	submitLabel?: string;
+	isSubmitting?: boolean;
 }
 
 export default function PropertyForm({
 	onSubmit,
 	formProps,
 	submitLabel = "Save property",
+	isSubmitting = false,
 }: PropertyFormProps) {
 	const formId = useId();
-	const { handleSubmit , register , getValues } = formProps;
-	const defaultValues = getValues()
+	const { handleSubmit, register, getValues } = formProps;
+	const defaultValues = getValues();
 	return (
 		<form className="space-y-5" id="property-form" onSubmit={handleSubmit(onSubmit)}>
 			<div className="grid gap-5 sm:grid-cols-2">
@@ -84,11 +85,11 @@ export default function PropertyForm({
 						<Hash aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#89948a]" />
 						<input
 							className="h-12 w-full rounded-xl border border-[#dfe5dc] bg-white pl-10 pr-4 text-sm text-[#18372e] outline-none transition placeholder:text-[#a7b0a8] hover:border-[#bdcdbd] focus:border-[#739477] focus:ring-4 focus:ring-[#739477]/15"
-							defaultValue={defaultValues?.slots ?? ""}
+							defaultValue={defaultValues?.slot ?? ""}
 							id={`${formId}-slots`}
 							placeholder="e.g. 4"
 							type="text"
-							{...register('slots', { valueAsNumber: true })}
+							{...register('slot', { valueAsNumber: true })}
 						/>
 					</div>
 					<p className="text-xs text-[#89948a]">Enter the number of rentable units.</p>
@@ -99,8 +100,9 @@ export default function PropertyForm({
 				<Button
 					className="h-12 w-full rounded-xl bg-[#315d43] text-white hover:bg-[#244a38]"
 					type="submit"
+					disabled={isSubmitting}
 				>
-					{submitLabel}
+					{isSubmitting ? "Saving…" : submitLabel}
 					<ArrowRight aria-hidden="true" className="ml-1 size-4" />
 				</Button>
 			</div>

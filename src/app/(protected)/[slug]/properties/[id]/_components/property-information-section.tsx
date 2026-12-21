@@ -4,11 +4,10 @@ import {
   CalendarDays,
   House,
   MapPin,
-  Pencil,
   Phone,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
 import { usePropertyStore } from "@/src/stores/property.store";
+import { EditPropertyFormButton } from "./edit-property-form";
 
 type PropertyInformationSectionProps = {
   propertyId: string;
@@ -26,7 +25,7 @@ export function PropertyInformationSection({
       }).format(createdAt)
     : "Not available";
 
-  if (!property) return null;
+  if (!property || String(property.id) !== propertyId) return null;
   return (
     <section
       aria-labelledby="property-information-heading"
@@ -50,14 +49,7 @@ export function PropertyInformationSection({
             <p className="mt-1 text-xs text-[#89948a]">Property ID: {propertyId}</p>
           </div>
         </div>
-        <Button
-          className="h-9 w-full gap-2 border-[#e5e9e2] text-[#536457] sm:w-auto"
-          variant="outline"
-          type="button"
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-          Edit property
-        </Button>
+        <EditPropertyFormButton property={property} />
       </div>
 
       <dl className="grid gap-x-8 gap-y-6 p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-4">
