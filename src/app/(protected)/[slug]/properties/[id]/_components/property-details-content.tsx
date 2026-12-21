@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useShowPropertyQuery } from "@/src/hooks/queries/use-property.query";
 import { usePropertyStore } from "@/src/stores/property.store";
 import { PropertyInformationSection } from "./property-information-section";
@@ -9,10 +10,12 @@ import { PropertyDetailsTitle } from "./property-details-title";
 import { propertyUnitsMock } from "../_data/property-details.mock";
 
 type PropertyDetailsContentProps = {
+  slug: string;
   propertyId: string;
 };
 
-export function PropertyDetailsContent({ propertyId }: PropertyDetailsContentProps) {
+export function PropertyDetailsContent({ slug, propertyId }: PropertyDetailsContentProps) {
+  const router = useRouter();
   const propertyQuery = useShowPropertyQuery(propertyId);
   const property = usePropertyStore((state) => state.propertyDetails);
   const setPropertyDetails = usePropertyStore((state) => state.setPropertyDetails);
@@ -22,16 +25,18 @@ export function PropertyDetailsContent({ propertyId }: PropertyDetailsContentPro
     setPropertyDetails(responseProperty ?? null);
   }, [responseProperty, setPropertyDetails]);
 
+  useEffect(() => {
+    if (propertyQuery.isError || (propertyQuery.isSuccess && !responseProperty)) {
+      router.replace(`/${slug}/properties`);
+    }
+  }, [propertyQuery.isError, propertyQuery.isSuccess, responseProperty, router, slug]);
+
   if (propertyQuery.isPending) {
     return <p className="py-10 text-sm text-[#7c887e]">Loading property details…</p>;
   }
 
   if (propertyQuery.isError || !responseProperty) {
-    return (
-      <p role="alert" className="py-10 text-sm text-[#a4473d]">
-        Unable to load this property. Please try again.
-      </p>
-    );
+    return <p className="py-10 text-sm text-[#7c887e]">Returning to properties…</p>;
   }
 
   if (!property || String(property.id) !== propertyId) {

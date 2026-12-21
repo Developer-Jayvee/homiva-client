@@ -19,7 +19,7 @@ export default async function PropertyDetails({
         Return to properties
       </Link>
 
-      <PropertyDetailsContent propertyId={id} />
+      <PropertyDetailsContent slug={slug} propertyId={id} />
     </main>
   );
 }
