@@ -11,6 +11,7 @@ import { useCreateUnitMutation } from "@/src/hooks/mutations/use-unit.mutation";
 import type { UnitFormData } from "@/src/types/units/request.type";
 import { UnitsTable } from "./units-table";
 import { UnitForm } from "./unit-form";
+import { TenantForm } from "./tenant-form";
 
 export function PropertyUnitsSection() {
   const property = usePropertyStore((state) => state.propertyDetails);
@@ -63,6 +64,28 @@ export function PropertyUnitsSection() {
             className="h-9 gap-2 border-[#e5e9e2] px-3 text-[#45634a]"
             variant="outline"
             type="button"
+            onClick={() =>
+              openDialog({
+                title: "Create tenant",
+                header: (
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#234535]">Assign a tenant</h2>
+                    <p className="mt-1 text-sm text-[#7c887e]">
+                      Add tenant details and choose an available unit.
+                    </p>
+                  </div>
+                ),
+                body: (
+                  <TenantForm
+                    unitOptions={[
+                      { value: "unit-8", label: "Unit 8 - Available" },
+                    ]}
+                    onCancel={closeDialog}
+                  />
+                ),
+                size: "md",
+              })
+            }
           >
             <UserRoundPlus aria-hidden="true" className="size-4" />
             Assign tenant

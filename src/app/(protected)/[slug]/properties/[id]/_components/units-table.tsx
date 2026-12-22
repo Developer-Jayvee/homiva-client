@@ -9,6 +9,7 @@ import { getApiErrorMessage } from "@/src/lib/helpers/errors";
 import { useParams } from "next/navigation";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { EditUnitForm } from "./edit-unit-form";
+import { TenantForm } from "./tenant-form";
 
 type UnitsTableProps = {
   units: UnitModelData[];
@@ -18,7 +19,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
   const deleteUnitMutation = useDeleteUnitMutation();
 	const queryClient = useQueryClient();
 	const { showError, showInfo, showSuccess } = useGlobalToast();
-  const { openDialog } = useGlobalDialog();
+  const { closeDialog, openDialog } = useGlobalDialog();
   const { id: propertyId } = useParams<{ id: string }>();
 
   const onDelete = async (unit: UnitModelData) => {
@@ -107,6 +108,41 @@ export function UnitsTable({ units }: UnitsTableProps) {
                             <Pencil aria-hidden="true" className="size-4" />
                             Edit
                           </Menu.Item>
+                          {unit.tenant_id && (
+                            <Menu.Item
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-highlighted:bg-[#f3f6f1]"
+                              onClick={() =>
+                                openDialog({
+                                  title: `Edit tenant for ${unit.details?.name}`,
+                                  header: (
+                                    <div>
+                                      <h2 className="text-lg font-semibold text-[#234535]">Edit tenant</h2>
+                                      <p className="mt-1 text-sm text-[#7c887e]">
+                                        Update tenant details and unit assignment.
+                                      </p>
+                                    </div>
+                                  ),
+                                  body: (
+                                    <TenantForm
+                                      mode="edit"
+                                      initialValues={{ unitId: String(unit.id) }}
+                                      unitOptions={units
+                                        .filter((option) => !option.tenant_id || option.id === unit.id)
+                                        .map((option) => ({
+                                          value: String(option.id),
+                                          label: `${option.details?.name ?? "Unit"} - ${option.tenant_id ? "Assigned" : "Available"}`,
+                                        }))}
+                                      onCancel={closeDialog}
+                                    />
+                                  ),
+                                  size: "md",
+                                })
+                              }
+                            >
+                              <Pencil aria-hidden="true" className="size-4" />
+                              Edit tenant
+                            </Menu.Item>
+                          )}
                           <Menu.Item className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-[#a4473d] outline-none data-highlighted:bg-[#f9ecea] data-highlighted:text-[#943d34]"
                             disabled={deleteUnitMutation.isPending}
                             onClick={() => void onDelete(unit)}
