@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useGlobalToast } from "@/src/providers/global-toast-provider";
 import { getApiErrorMessage } from "@/src/lib/helpers/errors";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { EditUnitForm } from "./edit-unit-form";
 import { TenantForm } from "./tenant-form";
@@ -20,7 +21,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
 	const queryClient = useQueryClient();
 	const { showError, showInfo, showSuccess } = useGlobalToast();
   const { closeDialog, openDialog } = useGlobalDialog();
-  const { id: propertyId } = useParams<{ id: string }>();
+  const { id: propertyId, slug } = useParams<{ id: string; slug: string }>();
 
   const onDelete = async (unit: UnitModelData) => {
     try {
@@ -56,12 +57,15 @@ export function UnitsTable({ units }: UnitsTableProps) {
             <tr key={unit.id} className="border-t border-[#eef0ea] transition-colors hover:bg-[#fcfdfb]">
               <td className="px-6 py-4 text-sm text-[#89948a]">{String(index + 1).padStart(2, "0")}</td>
               <td className="px-4 py-4">
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#34473a]">
+                <Link
+                  href={`/${slug}/units/${unit.id}`}
+                  className="inline-flex items-center gap-2 rounded-md text-sm font-semibold text-[#34473a] transition-colors hover:text-[#315d43] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#739477]"
+                >
                   <span className="flex size-8 items-center justify-center rounded-lg bg-[#f0f4ed] text-[#59765c]">
                     <House aria-hidden="true" className="size-4" />
                   </span>
-                  {unit.details?.name}
-                </span>
+                  {unit.details?.name ?? "Unnamed unit"}
+                </Link>
               </td>
               <td className="px-4 py-4 text-sm text-[#526055]">{unit.price}</td>
               <td className="px-4 py-4 text-sm text-[#526055]">{unit.tenant_id ? "Assigned" : "Unassigned"}</td>
