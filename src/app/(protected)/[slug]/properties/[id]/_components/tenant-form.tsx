@@ -1,32 +1,28 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import { Controller, useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { Button } from "@/src/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/src/components/ui/select";
+import { CustomSelect } from "@/src/components/ui/select";
 import type { TenantFormValues } from "@/src/types/tenants/request.type";
 import { tenantSchema } from "@/src/types/tenants/request.type";
 import type { TenantFormProps } from "../_types/tenant-form.types";
+import { useUnitLookupQuery } from "@/src/hooks/queries/use-unit-lookup.query";
+import { useParams } from "next/navigation";
 
 const inputClassName =
   "h-11 w-full rounded-xl border border-[#dfe5dc] bg-white px-3.5 text-sm text-[#18372e] outline-none transition placeholder:text-[#a7b0a8] hover:border-[#bdcdbd] focus:border-[#739477] focus:ring-4 focus:ring-[#739477]/15 aria-invalid:border-[#c97568] aria-invalid:focus:ring-[#c97568]/15";
 
 export function TenantForm({
   mode = "create",
-  unitOptions,
   initialValues,
   onCancel,
   onSubmit,
 }: TenantFormProps) {
   const formId = useId();
+  const { id: propertyId } = useParams<{ id: string }>();
   const {
     control,
     formState: { errors },
@@ -42,7 +38,26 @@ export function TenantForm({
       unitId: initialValues?.unitId ?? "",
     },
   });
-
+  const getPropertyUnitsQuery = useUnitLookupQuery(propertyId);
+  const unitList = getPropertyUnitsQuery.data?.data ?? [];
+  const unitOptions = unitList.map((unit) => ({
+    value: String(unit.id),
+    label: unit.details.name,
+    disabled: unit.is_occupied && String(unit.id) !== String(initialValues?.unitId),
+    content: (
+      <span className="flex items-center gap-2">
+        <span>{unit.details.name}</span>
+        <span className={unit.is_occupied ? "text-[#a4473d]" : "text-[#315d43]"}>
+          {unit.is_occupied ? (
+            <XCircle aria-hidden="true" className="inline size-4 align-text-bottom" />
+          ) : (
+            <CheckCircle2 aria-hidden="true" className="inline size-4 align-text-bottom" />
+          )}
+          <span>{unit.is_occupied ? "Occupied" : "Available"}</span>
+        </span>
+      </span>
+    ),
+  }));
   return (
     <form
       className="space-y-5"
@@ -96,28 +111,19 @@ export function TenantForm({
             control={control}
             name="unitId"
             render={({ field }) => (
-              <Select
+              <CustomSelect
+                ref={field.ref}
                 name={field.name}
+                id={`${formId}-unitId`}
+                options={unitOptions}
                 value={field.value || null}
+                placeholder="Select Unit"
+                emptyMessage={getPropertyUnitsQuery.isPending ? "Loading units…" : "No units available"}
+                aria-describedby={errors.unitId ? `${formId}-unitId-error` : undefined}
+                aria-invalid={Boolean(errors.unitId)}
+                onBlur={field.onBlur}
                 onValueChange={(value) => field.onChange(value ?? "")}
-              >
-                <SelectTrigger
-                  ref={field.ref}
-                  id={`${formId}-unitId`}
-                  aria-describedby={errors.unitId ? `${formId}-unitId-error` : undefined}
-                  aria-invalid={Boolean(errors.unitId)}
-                  onBlur={field.onBlur}
-                >
-                  <SelectValue placeholder="Select Unit" />
-                </SelectTrigger>
-                <SelectContent>
-                  {unitOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
             )}
           />
           {errors.unitId ? (

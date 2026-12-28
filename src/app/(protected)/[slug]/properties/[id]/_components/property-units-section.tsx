@@ -77,9 +77,6 @@ export function PropertyUnitsSection() {
                 ),
                 body: (
                   <TenantForm
-                    unitOptions={[
-                      { value: "unit-8", label: "Unit 8 - Available" },
-                    ]}
                     onCancel={closeDialog}
                   />
                 ),

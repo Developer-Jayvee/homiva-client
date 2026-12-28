@@ -126,12 +126,6 @@ export function UnitsTable({ units }: UnitsTableProps) {
                                     <TenantForm
                                       mode="edit"
                                       initialValues={{ unitId: String(unit.id) }}
-                                      unitOptions={units
-                                        .filter((option) => !option.tenant_id || option.id === unit.id)
-                                        .map((option) => ({
-                                          value: String(option.id),
-                                          label: `${option.details?.name ?? "Unit"} - ${option.tenant_id ? "Assigned" : "Available"}`,
-                                        }))}
                                       onCancel={closeDialog}
                                     />
                                   ),
