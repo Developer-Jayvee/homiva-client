@@ -12,6 +12,8 @@ import type { UnitFormData } from "@/src/types/units/request.type";
 import { UnitsTable } from "./units-table";
 import { UnitForm } from "./unit-form";
 import { TenantForm } from "./tenant-form";
+import { useQueryClient } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
 
 export function PropertyUnitsSection() {
   const property = usePropertyStore((state) => state.propertyDetails);
@@ -19,8 +21,9 @@ export function PropertyUnitsSection() {
   const { showError, showSuccess } = useGlobalToast();
   const unitsQuery = useUnitListQuery(property ? String(property.id) : "");
   const createUnitMutation = useCreateUnitMutation();
+  const queryClient = useQueryClient()
   if (!property) return null;
-
+  const { id: propertyId } = useParams()
   const units = unitsQuery.data?.data ?? [];
 
   const handleCreateUnit = async (values: UnitFormData) => {
@@ -28,6 +31,9 @@ export function PropertyUnitsSection() {
       await createUnitMutation.mutateAsync({
         propertyId: String(property.id),
         data: values,
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["unit-lookup", propertyId],
       });
     } catch (error) {
       showError(getApiErrorMessage(error, "Unable to create this unit. Please try again."));
