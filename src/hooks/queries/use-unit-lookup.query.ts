@@ -5,4 +5,5 @@ export const useUnitLookupQuery = (propertyId: string) =>
   useQuery({
     queryKey: ["unit-lookup", propertyId],
     queryFn: () => getUnitsService({ propertyId }),
+    enabled: Boolean(propertyId),
   });

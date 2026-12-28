@@ -22,8 +22,8 @@ export function PropertyUnitsSection() {
   const unitsQuery = useUnitListQuery(property ? String(property.id) : "");
   const createUnitMutation = useCreateUnitMutation();
   const queryClient = useQueryClient()
-  if (!property) return null;
   const { id: propertyId } = useParams()
+  if (!property) return null;
   const units = unitsQuery.data?.data ?? [];
 
   const handleCreateUnit = async (values: UnitFormData) => {

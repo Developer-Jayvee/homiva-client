@@ -18,11 +18,13 @@ const inputClassName =
 export function TenantForm({
   mode = "create",
   initialValues,
+  propertyId: propertyIdOverride,
   onCancel,
   onSubmit,
 }: TenantFormProps) {
   const formId = useId();
-  const { id: propertyId } = useParams<{ id: string }>();
+  const { id } = useParams<{ id?: string }>();
+  const propertyId = propertyIdOverride ?? id ?? "";
   const {
     control,
     formState: { errors },
