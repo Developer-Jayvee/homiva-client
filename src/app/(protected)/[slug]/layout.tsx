@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
@@ -10,12 +10,14 @@ import {
   ChevronDown,
   ChevronLeft,
   ClipboardList,
+  FileText,
   House,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageSquare,
   Plus,
+  ReceiptText,
   Search,
   Settings2,
   Users,
@@ -34,17 +36,13 @@ import VerifyUser from "../_components/verifiy-user";
 import { useLogoutMutation } from "@/src/hooks/mutations/use-auth.mutation";
 import { useAuthStore } from "@/src/stores/auth.store";
 
-const navigation = [
-//   { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
+const workspaceNavigation = [
   { label: "Properties", href: "properties", icon: House, count: "" },
-//   { label: "Tenants", href: "/tenants", icon: Users },
-//   {
-//     label: "Applications",
-//     href: "/applications",
-//     icon: ClipboardList,
-//     count: "3",
-//   },
-//   { label: "Messages", href: "/messages", icon: MessageSquare, count: "2" },
+];
+
+const managementNavigation = [
+  { label: "Bills", href: "bills", icon: ReceiptText, count: "" },
+  { label: "Contracts", href: "contracts", icon: FileText, count: "" },
 ];
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
@@ -56,7 +54,11 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const activeItem = navigation.find(({ href }) => pathname.startsWith(href));
+  const { slug } = useParams<{ slug: string }>();
+  const basePath = `/${slug}`;
+  const activeItem = [...workspaceNavigation, ...managementNavigation].find(({ href }) =>
+    pathname.startsWith(`${basePath}/${href}`),
+  );
   const handleLogout = async () => {
     setIsLoggingOut(true);
     setLogoutError("");
@@ -134,8 +136,8 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
                 </p>
               )}
               <nav aria-label="Main navigation" className="space-y-1">
-                {navigation.map(({ label, href, icon: Icon, count }) => {
-                  const active = pathname.startsWith(href);
+                {workspaceNavigation.map(({ label, href, icon: Icon, count }) => {
+                  const active = pathname.startsWith(`${basePath}/${href}`);
                   return (
                     <Link
                       aria-current={active ? "page" : undefined}
@@ -145,7 +147,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
                           ? "bg-[#edf3ec] font-medium text-[#315d43]"
                           : "text-[#758078] hover:bg-[#f6f7f3] hover:text-[#315d43]"
                       } ${collapsed ? "justify-center px-2" : "px-3"}`}
-                      href={href}
+                      href={`${basePath}/${href}`}
                       key={href}
                       title={collapsed ? label : undefined}
                     >
@@ -165,18 +167,36 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
             <div className={`mt-8 ${collapsed ? "px-2" : "px-4"}`}>
               {!collapsed && (
                 <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.16em] text-[#a2aaa1]">
-                  PREFERENCES
+                  MANAGEMENT
                 </p>
               )}
-              <Link
-                aria-label={collapsed ? "Settings" : undefined}
-                className={`flex h-11 items-center gap-3 rounded-xl text-sm text-[#758078] transition-colors hover:bg-[#f6f7f3] hover:text-[#315d43] ${collapsed ? "justify-center px-2" : "px-3"}`}
-                href="/settings"
-                title={collapsed ? "Settings" : undefined}
-              >
-                <Settings2 aria-hidden="true" className="size-4.5 shrink-0" />
-                {!collapsed && <span>Settings</span>}
-              </Link>
+              <nav aria-label="Management navigation" className="space-y-1">
+                {managementNavigation.map(({ label, href, icon: Icon, count }) => {
+                  const active = pathname.startsWith(`${basePath}/${href}`);
+                  return (
+                    <Link
+                      aria-current={active ? "page" : undefined}
+                      aria-label={collapsed ? label : undefined}
+                      className={`flex h-11 items-center gap-3 rounded-xl text-sm transition-colors ${
+                        active
+                          ? "bg-[#edf3ec] font-medium text-[#315d43]"
+                          : "text-[#758078] hover:bg-[#f6f7f3] hover:text-[#315d43]"
+                      } ${collapsed ? "justify-center px-2" : "px-3"}`}
+                      href={`${basePath}/${href}`}
+                      key={href}
+                      title={collapsed ? label : undefined}
+                    >
+                      <Icon aria-hidden="true" className="size-4.5 shrink-0" />
+                      {!collapsed && <span className="flex-1">{label}</span>}
+                      {!collapsed && count && (
+                        <span className="rounded-md bg-white px-2 py-0.5 text-xs text-[#7b887e]">
+                          {count}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
             </div>
 
             <div
