@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { EditUnitForm } from "./edit-unit-form";
 import { TenantForm } from "./tenant-form";
+import { TenantModel } from "@/src/types/models/tenant-model.type";
 
 type UnitsTableProps = {
   units: UnitModelData[];
@@ -22,7 +23,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
 	const { showError, showInfo, showSuccess } = useGlobalToast();
   const { closeDialog, openDialog } = useGlobalDialog();
   const { id: propertyId, slug } = useParams<{ id: string; slug: string }>();
-
+  const tenantName = (tenant: TenantModel) => `${tenant.user?.last_name}, ${tenant.user?.first_name}`
   const onDelete = async (unit: UnitModelData) => {
     try {
       await deleteUnitMutation.mutateAsync(String(unit.id));
@@ -68,7 +69,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
                 </Link>
               </td>
               <td className="px-4 py-4 text-sm text-[#526055]">{unit.price}</td>
-              <td className="px-4 py-4 text-sm text-[#526055]">{unit.is_occupied ? "Assigned" : "Unassigned"}</td>
+              <td className="px-4 py-4 text-sm text-[#526055]">{unit.tenant ? tenantName(unit.tenant) : "Unassigned"}</td>
               <td className="px-4 py-4">
                 <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${unit.is_listed ? "bg-[#eaf2e8] text-[#45634a]" : "bg-[#f2f4f0] text-[#758078]"}`}>
                   {unit.is_listed ? "Listed" : "Not listed"}
