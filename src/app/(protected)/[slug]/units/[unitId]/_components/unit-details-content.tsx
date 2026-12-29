@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText, Receipt } from "lucide-react";
 import { useShowUnitQuery } from "@/src/hooks/queries/use-unit.query";
 import { getApiErrorMessage } from "@/src/lib/helpers/errors";
+import { EmptyState } from "@/src/components/ui/empty-state";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
 import { UnitDetailsHeader } from "./unit-details-header";
 import { UnitInformationSection } from "./unit-information-section";
 import { UnitTenantSection } from "./unit-tenant-section";
@@ -56,8 +58,34 @@ export function UnitDetailsContent({ slug, unitId }: UnitDetailsContentProps) {
         propertyId={propertyId ?? undefined}
         propertyName={unit.property?.name ?? "Property"}
       />
-      <UnitInformationSection unit={unit} unitId={unitId} />
-      <UnitTenantSection unit={unit} propertyId={propertyId ?? undefined} />
+      <Tabs defaultValue="information" className="w-full">
+        <TabsList className="grid h-auto w-full grid-cols-3 sm:inline-flex sm:w-fit">
+          <TabsTrigger value="information">Information</TabsTrigger>
+          <TabsTrigger value="transactions">Transactions</TabsTrigger>
+          <TabsTrigger value="bills">Bills</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="information" className="mt-6 space-y-6">
+          <UnitInformationSection unit={unit} unitId={unitId} />
+          <UnitTenantSection unit={unit} propertyId={propertyId ?? undefined} />
+        </TabsContent>
+
+        <TabsContent value="transactions" className="mt-6">
+          <EmptyState
+            icon={<Receipt />}
+            title="No transactions yet"
+            description="Transactions for this unit will appear here."
+          />
+        </TabsContent>
+
+        <TabsContent value="bills" className="mt-6">
+          <EmptyState
+            icon={<FileText />}
+            title="No bills yet"
+            description="Bills for this unit will appear here."
+          />
+        </TabsContent>
+      </Tabs>
     </>
   );
 }
