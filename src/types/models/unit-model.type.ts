@@ -1,13 +1,15 @@
 import { TimestampData } from "../global.type";
 import { PropertyModelData } from "./property-model.type";
+import { TenantModel } from "./tenant-model.type";
 
-export interface UnitModelData<P = PropertyModelData|null , D = UnitDetailsModelData|null> extends TimestampData {
+export interface UnitModelData<P = PropertyModelData|null , D = UnitDetailsModelData|null, T = TenantModel|null> extends TimestampData {
     id: string;
-    tenant_id: string|null;
+    tenant: T;
     property : P;
     details : D;
     price: string;
     is_listed: boolean;
+    is_occupied: null|string;
 }
 
 

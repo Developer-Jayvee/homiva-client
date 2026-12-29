@@ -68,7 +68,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
                 </Link>
               </td>
               <td className="px-4 py-4 text-sm text-[#526055]">{unit.price}</td>
-              <td className="px-4 py-4 text-sm text-[#526055]">{unit.tenant_id ? "Assigned" : "Unassigned"}</td>
+              <td className="px-4 py-4 text-sm text-[#526055]">{unit.is_occupied ? "Assigned" : "Unassigned"}</td>
               <td className="px-4 py-4">
                 <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${unit.is_listed ? "bg-[#eaf2e8] text-[#45634a]" : "bg-[#f2f4f0] text-[#758078]"}`}>
                   {unit.is_listed ? "Listed" : "Not listed"}
@@ -112,7 +112,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
                             <Pencil aria-hidden="true" className="size-4" />
                             Edit
                           </Menu.Item>
-                          {unit.tenant_id && (
+                          {unit.tenant && (
                             <Menu.Item
                               className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-highlighted:bg-[#f3f6f1]"
                               onClick={() =>
@@ -129,7 +129,7 @@ export function UnitsTable({ units }: UnitsTableProps) {
                                   body: (
                                     <TenantForm
                                       mode="edit"
-                                      initialValues={{ unitId: String(unit.id) }}
+                                      initialValues={{ unit_id: String(unit.id) }}
                                       onCancel={closeDialog}
                                     />
                                   ),

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useId } from "react";
 import { Controller, useForm, type UseFormRegisterReturn } from "react-hook-form";
@@ -27,17 +27,17 @@ export function TenantForm({
   const propertyId = propertyIdOverride ?? id ?? "";
   const {
     control,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     handleSubmit,
     register,
   } = useForm<TenantFormValues>({
     resolver: zodResolver(tenantSchema),
     defaultValues: {
-      firstName: initialValues?.firstName ?? "",
-      lastName: initialValues?.lastName ?? "",
+      first_name: initialValues?.first_name ?? "",
+      last_name: initialValues?.last_name ?? "",
       email: initialValues?.email ?? "",
-      contactNumber: initialValues?.contactNumber ?? "",
-      unitId: initialValues?.unitId ?? "",
+      contact_no: initialValues?.contact_no ?? "",
+      unit_id: initialValues?.unit_id ?? "",
     },
   });
   const getPropertyUnitsQuery = useUnitLookupQuery(propertyId);
@@ -69,19 +69,19 @@ export function TenantForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <TenantTextField
           formId={formId}
-          id="firstName"
+          id="first_name"
           label="First name"
           placeholder="e.g. Alex"
-          error={errors.firstName?.message}
-          registration={register("firstName")}
+          error={errors.first_name?.message}
+          registration={register("first_name")}
         />
         <TenantTextField
           formId={formId}
-          id="lastName"
+          id="last_name"
           label="Last name"
           placeholder="e.g. Morgan"
-          error={errors.lastName?.message}
-          registration={register("lastName")}
+          error={errors.last_name?.message}
+          registration={register("last_name")}
         />
         <TenantTextField
           formId={formId}
@@ -94,12 +94,12 @@ export function TenantForm({
         />
         <TenantTextField
           formId={formId}
-          id="contactNumber"
+          id="contact_no"
           label="Contact number"
           placeholder="e.g. +1 555 010 2048"
           type="tel"
-          error={errors.contactNumber?.message}
-          registration={register("contactNumber")}
+          error={errors.contact_no?.message}
+          registration={register("contact_no")}
         />
 
         <div className="space-y-2 sm:col-span-2">
@@ -111,7 +111,7 @@ export function TenantForm({
           </label>
           <Controller
             control={control}
-            name="unitId"
+            name="unit_id"
             render={({ field }) => (
               <CustomSelect
                 ref={field.ref}
@@ -121,16 +121,16 @@ export function TenantForm({
                 value={field.value || null}
                 placeholder="Select Unit"
                 emptyMessage={getPropertyUnitsQuery.isPending ? "Loading units…" : "No units available"}
-                aria-describedby={errors.unitId ? `${formId}-unitId-error` : undefined}
-                aria-invalid={Boolean(errors.unitId)}
+                aria-describedby={errors.unit_id ? `${formId}-unitId-error` : undefined}
+                aria-invalid={Boolean(errors.unit_id)}
                 onBlur={field.onBlur}
                 onValueChange={(value) => field.onChange(value ?? "")}
               />
             )}
           />
-          {errors.unitId ? (
+          {errors.unit_id ? (
             <p className="text-xs text-[#a4473d]" id={`${formId}-unitId-error`}>
-              {errors.unitId.message}
+              {errors.unit_id.message}
             </p>
           ) : (
             <p className="text-xs text-[#89948a]">
@@ -144,6 +144,7 @@ export function TenantForm({
         {onCancel && (
           <Button
             className="h-11 border-[#e5e9e2] px-4 text-[#536457]"
+            disabled={isSubmitting}
             onClick={onCancel}
             type="button"
             variant="outline"
@@ -153,10 +154,20 @@ export function TenantForm({
         )}
         <Button
           className="h-11 gap-2 bg-[#315d43] px-4 text-white hover:bg-[#244a38]"
+          disabled={isSubmitting}
           type="submit"
         >
-          {mode === "create" ? "Create tenant" : "Save changes"}
-          <ArrowRight aria-hidden="true" className="size-4" />
+          {isSubmitting ? (
+            <>
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              Assigning…
+            </>
+          ) : (
+            <>
+              {mode === "create" ? "Assign tenant" : "Save changes"}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </>
+          )}
         </Button>
       </div>
     </form>
@@ -165,7 +176,7 @@ export function TenantForm({
 
 type TenantTextFieldProps = {
   formId: string;
-  id: keyof Pick<TenantFormValues, "firstName" | "lastName" | "email" | "contactNumber">;
+  id: keyof Pick<TenantFormValues, "first_name" | "last_name" | "email" | "contact_no">;
   label: string;
   placeholder: string;
   type?: "text" | "email" | "tel";
@@ -184,10 +195,10 @@ function TenantTextField({
 }: TenantTextFieldProps) {
   const fieldId = `${formId}-${id}`;
   const autoComplete: Record<TenantTextFieldProps["id"], string> = {
-    firstName: "given-name",
-    lastName: "family-name",
+    first_name: "given-name",
+    last_name: "family-name",
     email: "email",
-    contactNumber: "tel",
+    contact_no: "tel",
   };
 
   return (

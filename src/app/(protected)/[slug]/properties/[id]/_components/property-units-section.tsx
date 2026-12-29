@@ -8,21 +8,23 @@ import { useGlobalDialog } from "@/src/providers/global-dialog-provider";
 import { useGlobalToast } from "@/src/providers/global-toast-provider";
 import { usePropertyStore } from "@/src/stores/property.store";
 import { useCreateUnitMutation } from "@/src/hooks/mutations/use-unit.mutation";
+import { useCreateUnitTenantMutation } from "@/src/hooks/mutations/use-tenant.mutation";
 import type { UnitFormData } from "@/src/types/units/request.type";
+import type { TenantFormValues } from "@/src/types/tenants/request.type";
 import { UnitsTable } from "./units-table";
 import { UnitForm } from "./unit-form";
 import { TenantForm } from "./tenant-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
 
 export function PropertyUnitsSection() {
   const property = usePropertyStore((state) => state.propertyDetails);
   const { closeDialog, openDialog } = useGlobalDialog();
-  const { showError, showSuccess } = useGlobalToast();
+  const { showError, showInfo, showSuccess } = useGlobalToast();
   const unitsQuery = useUnitListQuery(property ? String(property.id) : "");
   const createUnitMutation = useCreateUnitMutation();
+  const createUnitTenantMutation = useCreateUnitTenantMutation();
   const queryClient = useQueryClient()
-  const { id: propertyId } = useParams()
+  const currentPropertyId = property ? String(property.id) : "";
   if (!property) return null;
   const units = unitsQuery.data?.data ?? [];
 
@@ -33,7 +35,7 @@ export function PropertyUnitsSection() {
         data: values,
       });
       await queryClient.invalidateQueries({
-        queryKey: ["unit-lookup", propertyId],
+        queryKey: ["unit-lookup", currentPropertyId],
       });
     } catch (error) {
       showError(getApiErrorMessage(error, "Unable to create this unit. Please try again."));
@@ -43,6 +45,31 @@ export function PropertyUnitsSection() {
     showSuccess(`“${values.name}” was created successfully.`);
     closeDialog();
     void unitsQuery.refetch();
+  };
+
+  const onAssignTenantSubmit = async (values: TenantFormValues) => {
+    try {
+      await createUnitTenantMutation.mutateAsync({ data: values });
+    } catch (error) {
+      showError(getApiErrorMessage(error, "Unable to assign this tenant. Please try again."));
+      return;
+    }
+
+    showSuccess(`${values.first_name} ${values.last_name} was assigned successfully.`);
+    closeDialog();
+
+    try {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["unit-list", currentPropertyId],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["unit-lookup", currentPropertyId],
+        }),
+      ]);
+    } catch {
+      showInfo("Tenant assigned, but unit availability could not be refreshed yet.");
+    }
   };
 
   return (
@@ -84,6 +111,7 @@ export function PropertyUnitsSection() {
                 body: (
                   <TenantForm
                     onCancel={closeDialog}
+                    onSubmit={onAssignTenantSubmit}
                   />
                 ),
                 size: "md",
